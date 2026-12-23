@@ -7,46 +7,31 @@
           class="space-x-1"
           :class="{ 'mb-2': shouldShowHelpText }"
         >
-
-            <span v-if="tooltip===''">
-                {{ fieldLabel }}
-                <span v-if="field.required" class="text-red-500 text-sm">
-                    {{ __('*') }}
-                </span>
-            </span>
-
-            <Tooltip :triggers="['click']" v-if="tooltip!==''" class="inline">
-                <span class="cursor-pointer">{{ fieldLabel }}</span>
-
-                <span v-if="field.required" class="text-red-500 text-sm">
-                    {{ __('*') }}
-                </span>
-
-                <template v-slot:content>
-                    <span v-html="tooltip"></span>
-                </template>
-            </Tooltip>
+          <span>
+            {{ fieldLabel }}
+          </span>
+          <span v-if="field.required" class="text-red-500 text-sm">
+            {{ __('*') }}
+          </span>
         </FormLabel>
+        <TooltipIndicator
+          v-if="field.tooltip"
+          :text="field.tooltip"
+          :label="fieldLabel"
+          class="inline-flex ml-1 align-middle"
+        />
       </slot>
     </div>
 
-    <div
-      class="mt-1 md:mt-0 pb-5 px-6 md:px-8"
-      :class="{
-        'md:w-4/5': fullWidthContent,
-        'md:w-3/5': !fullWidthContent,
-        'w-full md:py-5': !field.stacked,
-        'w-full md:pt-2': field.stacked,
-      }"
-    >
+    <div :class="controlWrapperClasses">
       <slot name="field" />
 
-      <HelpText class="mt-2 help-text-error" v-if="showErrors && hasError">
+      <HelpText class="help-text-error" v-if="showErrors && hasError">
         {{ firstError }}
       </HelpText>
 
       <HelpText
-        class="help-text mt-2"
+        class="help-text"
         v-if="shouldShowHelpText"
         v-html="field.helpText"
       />
@@ -55,9 +40,11 @@
 </template>
 
 <script>
+import TooltipIndicator from './TooltipIndicator.vue'
 import { HandlesValidationErrors, mapProps } from 'laravel-nova'
 
 export default {
+  components: { TooltipIndicator },
   mixins: [HandlesValidationErrors],
 
   props: {
@@ -73,10 +60,12 @@ export default {
     fieldWrapperClasses() {
       // prettier-ignore
       return [
-        'md:flex md:flex-row space-y-2 md:space-y-0',
-        this.field.withLabel && !this.field.inline && !this.field.compact && 'py-5',
-        this.field.withLabel && !this.field.inline && this.field.compact && 'py-3',
-        this.field.stacked && 'md:flex-col md:space-y-2',
+        'space-y-2',
+        'md:flex @md/modal:flex',
+        'md:flex-row @md/modal:flex-row',
+        'md:space-y-0 @md/modal:space-y-0',
+        this.field.withLabel && !this.field.inline && (this.field.compact ? 'py-3' : 'py-5'),
+        this.field.stacked && 'md:flex-col @md/modal:flex-col md:space-y-2 @md/modal:space-y-2',
       ]
     },
 
@@ -84,12 +73,12 @@ export default {
       // prettier-ignore
       return [
         'w-full',
-        this.field.stacked && '',
-        !this.field.stacked && 'md:mt-2',
-        this.field.stacked && !this.field.inline && 'px-6 md:px-8',
-        !this.field.stacked && !this.field.inline && 'px-6 md:px-8',
-        this.field.compact && '!px-3 md:!px-6',
-        !this.field.stacked && !this.field.inline && 'md:w-1/5',
+        this.field.compact ? '!px-3' : 'px-6',
+        !this.field.stacked && 'md:mt-2 @md/modal:mt-2',
+        this.field.stacked && !this.field.inline && 'md:px-8 @md/modal:px-8',
+        !this.field.stacked && !this.field.inline && 'md:px-8 @md/modal:px-8',
+        this.field.compact && 'md:!px-6 @md/modal:!px-6',
+        !this.field.stacked && !this.field.inline && 'md:w-1/5 @md/modal:w-1/5',
       ]
     },
 
@@ -97,12 +86,13 @@ export default {
       // prettier-ignore
       return [
         'w-full space-y-2',
-        this.field.stacked && !this.field.inline && 'px-6 md:px-8',
-        !this.field.stacked && !this.field.inline && 'px-6 md:px-8',
-        this.field.compact && '!px-3 md:!px-4',
-        !this.field.stacked && !this.field.inline && !this.field.fullWidth && 'md:w-3/5',
-        this.field.stacked && !this.field.inline && !this.field.fullWidth && 'md:w-3/5',
-        !this.field.stacked && !this.field.inline && this.field.fullWidth && 'md:w-4/5',
+        this.field.compact ? '!px-3' : 'px-6',
+        this.field.compact && 'md:!px-4 @md/modal:!px-4',
+        this.field.stacked && !this.field.inline && 'md:px-8 @md/modal:px-8',
+        !this.field.stacked && !this.field.inline && 'md:px-8 @md/modal:px-8',
+        !this.field.stacked && !this.field.inline && !this.field.fullWidth && 'md:w-3/5 @md/modal:w-3/5',
+        this.field.stacked && !this.field.inline && !this.field.fullWidth && 'md:w-3/5 @md/modal:w-3/5',
+        !this.field.stacked && !this.field.inline && this.field.fullWidth && 'md:w-4/5 @md/modal:w-4/5',
       ]
     },
 
@@ -110,21 +100,12 @@ export default {
      * Return the label that should be used for the field.
      */
     fieldLabel() {
-
       // If the field name is purposefully an empty string, then let's show it as such
       if (this.fieldName === '') {
         return ''
       }
 
       return this.fieldName || this.field.name || this.field.singularLabel
-    },
-
-
-    /**
-     * Return the tooltip that should be used for the field.
-     */
-    tooltip() {
-      return this.field.tooltip || ''
     },
 
     /**

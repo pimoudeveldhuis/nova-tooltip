@@ -1,12 +1,23 @@
 {
     "name": "pimoudeveldhuis/nova-tooltip",
-    "description": "A Laravel Nova tool to give you ability to put tooltip in fields in every where and in menu item",
+    "description": "Tooltips for Laravel Nova 5 fields and menu items.",
     "keywords": [
         "laravel",
-        "nova","nova-4","tooltip","Fields","Menu","menu item","item"
+        "nova",
+        "nova-5",
+        "tooltip",
+        "Fields",
+        "Menu",
+        "menu item",
+        "item"
     ],
     "homepage": "https://badinansoft.com",
     "authors": [
+        {
+            "name": "Pim Oude Veldhuis",
+            "email": "pim@ovsit.nl",
+            "homepage": "https://www.ovsit.nl"
+        },
         {
             "name": "Shahab Zebari",
             "email": "me@shahabzebari.net",
@@ -16,8 +27,8 @@
     ],
     "license": "MIT",
     "require": {
-        "php": "^7.3|^8.0",
-        "laravel/nova": "^4.26.5"
+        "php": "^8.1",
+        "laravel/nova": "^5.0"
     },
     "autoload": {
         "psr-4": {
@@ -35,5 +46,11 @@
         "sort-packages": true
     },
     "minimum-stability": "dev",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "repositories": [
+        {
+            "type": "composer",
+            "url": "https://nova.laravel.com"
+        }
+    ]
 }

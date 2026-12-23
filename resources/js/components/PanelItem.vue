@@ -1,26 +1,39 @@
 <template>
   <div
-    class="flex flex-col md:flex-row -mx-6 px-6 py-2 md:py-0 space-y-2 md:space-y-0"
+    class="flex flex-col -mx-6 px-6 py-2 space-y-2"
+    :class="[
+      'md:flex-row @sm/peekable:flex-row @md/modal:flex-row',
+      'md:py-0 @sm/peekable:py-0 @md/modal:py-0',
+      'md:space-y-0 @sm/peekable:space-y-0 @md/modal:space-y-0',
+    ]"
     :dusk="field.attribute"
   >
-    <div class="md:w-1/4 md:py-3">
+    <div
+      :class="[
+        'md:w-1/4 @sm/peekable:w-1/4 @md/modal:w-1/4',
+        'md:py-3 @sm/peekable:py-3 @md/modal:py-3',
+      ]"
+    >
       <slot>
-        <h4 class="font-bold md:font-normal">
-          <span>
-            <span v-if="tooltip===''">{{ label }}</span>
-
-            <Tooltip :triggers="['click']" v-if="tooltip!==''" class="inline">
-              <span class="cursor-pointer">{{ label }}</span>
-
-              <template v-slot:content >
-                <span v-html="tooltip"></span>
-              </template>
-            </Tooltip>
-          </span>
+        <h4 class="font-normal @sm/peekable:break-all">
+          <span>{{ label }}</span>
+          <TooltipIndicator
+            v-if="field.tooltip"
+            :text="field.tooltip"
+            :label="label"
+            class="inline-flex ml-1 align-middle"
+          />
         </h4>
       </slot>
     </div>
-    <div class="md:w-3/4 md:py-3 break-all lg:break-words">
+    <div
+      class="break-all"
+      :class="[
+        'md:w-3/4 @sm/peekable:w-3/4 @md/modal:w-3/4',
+        'md:py-3 @sm/peekable:py-3 md/modal:py-3',
+        'lg:break-words @md/peekable:break-words @lg/modal:break-words',
+      ]"
+    >
       <slot name="value">
         <CopyButton
           v-if="fieldValue && field.copyable && !shouldDisplayAsHtml"
@@ -34,7 +47,7 @@
 
         <p
           v-else-if="fieldValue && !field.copyable && !shouldDisplayAsHtml"
-          class="text-90 flex items-center"
+          class="flex items-center"
         >
           {{ fieldValue }}
         </p>
@@ -49,9 +62,11 @@
 </template>
 
 <script>
+import TooltipIndicator from './TooltipIndicator.vue'
 import { CopiesToClipboard, FieldValue } from 'laravel-nova'
 
 export default {
+  components: { TooltipIndicator },
   mixins: [CopiesToClipboard, FieldValue],
 
   props: {
@@ -80,13 +95,6 @@ export default {
   computed: {
     label() {
       return this.fieldName || this.field.name
-    },
-
-    /**
-     * Return the tooltip that should be used for the field.
-     */
-    tooltip() {
-      return this.field.tooltip || ''
     },
   },
 }

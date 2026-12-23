@@ -5,10 +5,10 @@ This [Nova](https://nova.laravel.com) tool lets you:
   - Add a tooltip to your menu item 
  
  ## Requirements
-  - `php: >=8.0`
-  - `laravel/nova: ^4.0`
+  - `php: >=8.1`
+  - `laravel/nova: ^5.0`
   
-	> 	   Note: This package dose't work with nova 3
+	> 	   This version requires Nova 5. Nova 4 projects should use a compatible older release.
 
 ## Features
 - Support HTML in the tooltip function custom design in the tooltip
@@ -28,7 +28,7 @@ This [Nova](https://nova.laravel.com) tool lets you:
 You can install the nova tool in to a Laravel app that uses [Nova](https://nova.laravel.com) via composer:
 
 ```bash
-	composer require badinansoft/nova-tooltip
+	composer require pimoudeveldhuis/nova-tooltip
 ```
 
 ## Usage
@@ -49,7 +49,6 @@ Just need add this method to menu item ``` tooltip() ```
 			 ->tooltip(__('Arrived Orders <br> <small>That mean the orders that <br> arrived to <b>turkish office</b></small>'))  
 			 ->name(__('AO')),
 ```
-
 
 ## Credits
 
